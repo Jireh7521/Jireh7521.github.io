@@ -276,6 +276,33 @@
   .work-note{margin-top:22px;color:var(--muted);font-size:14px}
   .work-note a{color:var(--text);border-bottom:1px solid var(--line-strong)}
 
+  /* scope note + code */
+  code{font-family:var(--mono);font-size:.88em;color:var(--text);background:var(--card);
+    border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .scope{border-left:2px solid var(--amber);padding:4px 0 4px 18px;margin-top:26px;max-width:74ch}
+  .scope p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+  .scope b{color:var(--text);font-weight:600}
+
+  /* architecture diagrams */
+  .diagram-grid{display:grid;gap:24px;min-width:0}
+  .diagram{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:24px;min-width:0}
+  .diagram h3{margin:0;font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+  .diagram .cap{margin:7px 0 20px;color:var(--muted);font-size:14px;max-width:70ch}
+  .diagram-scroll{overflow-x:auto;padding-bottom:4px;min-width:0}
+  .diagram-scroll svg{width:100%;min-width:620px;height:auto;display:block}
+  .diagram text{font-family:var(--mono);fill:var(--muted);font-size:10.5px}
+  .diagram .t{fill:var(--text);font-size:12px}
+  .diagram .node{fill:rgba(255,255,255,.035);stroke:var(--line-strong);stroke-width:1}
+  html[data-theme="light"] .diagram .node{fill:rgba(12,20,17,.04)}
+  .diagram .node-key{stroke:var(--mint)}
+  .diagram .flow{fill:none;stroke:var(--line-strong);stroke-width:1.2}
+  .diagram .flow-key{stroke:var(--mint);stroke-width:1.4}
+  .diagram .flow-dash{stroke-dasharray:4 4}
+  .diagram .ar{fill:var(--line-strong)}
+  .diagram .ar-key{fill:var(--mint)}
+  .diagram .foot{margin-top:16px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    display:flex;gap:8px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+
   /* stack */
   .stack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
   .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:24px}
@@ -385,6 +412,7 @@
       <a href="#work">Work</a>
       <a href="#about">About</a>
       <a href="#stack">Stack</a>
+      <a href="#systems">Systems</a>
       <a href="#ai">AI use</a>
       <a href="#path">Path</a>
       <a href="#contact">Contact</a>
@@ -500,7 +528,7 @@
         </article>
 
         <article class="card reveal" data-tech="py">
-          <div class="card-top"><span class="lang" data-lang="py">Python · React</span><span>·</span><span>deployed</span></div>
+          <div class="card-top"><span class="lang" data-lang="py">Python · React</span><span>·</span><span>full stack</span></div>
           <h3>Emergency Resource Map</h3>
           <p class="blurb">A map-first directory of hospitals, fire services, shelters and IDP camps, with category
             filters and a "find near me" search built on the browser's geolocation.</p>
@@ -513,7 +541,7 @@
           <div class="card-links">
             <a class="link" href="https://github.com/Jireh7521/Emergency-Resource-Map" target="_blank" rel="noopener">Source
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-            <a class="link muted" href="https://backend-plum-theta.vercel.app/docs" target="_blank" rel="noopener">Live API</a>
+            <a class="link muted" href="https://backend-plum-theta.vercel.app/docs" target="_blank" rel="noopener">API docs</a>
           </div>
         </article>
 
@@ -574,6 +602,13 @@
         an ASCII renderer, and small live tools like a
         <a href="https://task-reminder-wheat.vercel.app" target="_blank" rel="noopener">task reminder</a> and
         <a href="https://word-counter-black-iota.vercel.app" target="_blank" rel="noopener">word counter</a>.</p>
+
+      <div class="scope reveal">
+        <p><b>What is live, and what is not.</b> Lighthouse Hunter plays in the browser, and the
+          Emergency Resource Map API is deployed with interactive docs. Everything else runs locally:
+          <code>docker compose up</code> for the map stack, <code>python main.py</code> for the CLI tools.
+          These are project builds rather than client work, so there are no user numbers to quote.</p>
+      </div>
     </div>
   </section>
 
@@ -694,12 +729,133 @@
     </div>
   </section>
 
+
+  <!-- ARCHITECTURE -->
+  <section id="systems">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="eyebrow">04 / Architecture</p>
+          <h2>How the pieces talk to each other.</h2>
+          <p class="sec-sub">Two builds where the shape of the system mattered more than the screens: a helpdesk that
+            has to survive two people touching one ticket, and a map service that has to answer "what is near me"
+            without dragging the whole table into Python.</p>
+        </div>
+      </div>
+
+      <div class="diagram-grid">
+        <article class="diagram reveal">
+          <h3>CampusFlow: one service layer, two front doors</h3>
+          <p class="cap">The CLI and the local web server call the same authentication and ticket modules, so a rule is
+            written once and enforced in both. Sessions rotate and expire; ticket writes are serialized so overlapping
+            requests cannot overwrite each other.</p>
+          <div class="diagram-scroll">
+<svg viewBox="0 0 760 262" role="img" aria-label="CampusFlow data flow: the CLI and the local web server both enter through an authentication gate, call the ticket service or the report and search module, and persist to a JSON store.">
+  <defs>
+    <marker id="cf-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar" d="M0 0 L10 5 L0 10 Z"/></marker>
+    <marker id="cf-ar-key" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-key" d="M0 0 L10 5 L0 10 Z"/></marker>
+  </defs>
+
+  <rect class="node" x="16" y="52" width="152" height="70" rx="10"/>
+  <text class="t" x="30" y="76">CLI</text>
+  <text x="30" y="92">campusflow.cli</text>
+  <text x="30" y="107">menu + tests</text>
+
+  <rect class="node" x="16" y="170" width="152" height="70" rx="10"/>
+  <text class="t" x="30" y="194">Web UI</text>
+  <text x="30" y="210">localhost:8000</text>
+  <text x="30" y="225">same modules</text>
+
+  <rect class="node node-key" x="212" y="110" width="152" height="80" rx="10"/>
+  <text class="t" x="226" y="132">Auth + sessions</text>
+  <text x="226" y="147">PBKDF2 600k</text>
+  <text x="226" y="161">30-min idle</text>
+  <text x="226" y="175">CSRF tokens</text>
+
+  <rect class="node" x="408" y="52" width="152" height="70" rx="10"/>
+  <text class="t" x="422" y="76">Ticket service</text>
+  <text x="422" y="92">priority rules</text>
+  <text x="422" y="107">workflow · notes</text>
+
+  <rect class="node" x="408" y="170" width="152" height="70" rx="10"/>
+  <text class="t" x="422" y="194">Reports + search</text>
+  <text x="422" y="210">derived from</text>
+  <text x="422" y="225">records</text>
+
+  <rect class="node" x="604" y="110" width="140" height="80" rx="10"/>
+  <text class="t" x="618" y="132">JSON store</text>
+  <text x="618" y="147">tickets.json</text>
+  <text x="618" y="161">users.json</text>
+  <text x="618" y="175">serialized writes</text>
+
+  <path class="flow flow-key" marker-end="url(#cf-ar-key)" d="M168 87 H190 V132 H212"/>
+  <path class="flow flow-key" marker-end="url(#cf-ar-key)" d="M168 205 H190 V168 H212"/>
+  <path class="flow" marker-end="url(#cf-ar)" d="M364 132 H386 V87 H408"/>
+  <path class="flow" marker-end="url(#cf-ar)" d="M364 168 H386 V205 H408"/>
+  <path class="flow" marker-end="url(#cf-ar)" d="M560 87 H582 V132 H604"/>
+  <path class="flow" marker-end="url(#cf-ar)" d="M560 205 H582 V168 H604"/>
+</svg>
+          </div>
+          <div class="foot"><span>Read path: entry → auth gate → service → JSON store</span><span>Passwords: salted PBKDF2 hashes, never in the ticket file</span></div>
+        </article>
+
+        <article class="diagram reveal">
+          <h3>Emergency Resource Map: request path to the database</h3>
+          <p class="cap">Reads are public: search, category filter and "find near me" all go through the same router.
+            Writes need a JWT from the admin login, and every schema change is a migration rather than a hand-edited
+            table.</p>
+          <div class="diagram-scroll">
+<svg viewBox="0 0 760 222" role="img" aria-label="Emergency Resource Map data flow: the React single page app calls FastAPI routers over JSON, the routers use SQLAlchemy models to query PostgreSQL, and admin writes carry a JWT obtained from the login route.">
+  <defs>
+    <marker id="erm-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar" d="M0 0 L10 5 L0 10 Z"/></marker>
+    <marker id="erm-ar-key" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-key" d="M0 0 L10 5 L0 10 Z"/></marker>
+  </defs>
+
+  <rect class="node node-key" x="212" y="24" width="152" height="52" rx="10"/>
+  <text class="t" x="226" y="46">Admin JWT</text>
+  <text x="226" y="62">login → token</text>
+
+  <rect class="node" x="16" y="104" width="152" height="76" rx="10"/>
+  <text class="t" x="30" y="128">React SPA</text>
+  <text x="30" y="144">Leaflet map</text>
+  <text x="30" y="159">search + filters</text>
+
+  <rect class="node" x="212" y="104" width="152" height="76" rx="10"/>
+  <text class="t" x="226" y="128">FastAPI</text>
+  <text x="226" y="144">routers</text>
+  <text x="226" y="159">resources · auth</text>
+
+  <rect class="node" x="408" y="104" width="152" height="76" rx="10"/>
+  <text class="t" x="422" y="128">SQLAlchemy</text>
+  <text x="422" y="144">models + queries</text>
+  <text x="422" y="159">haversine nearby</text>
+
+  <rect class="node" x="604" y="104" width="140" height="76" rx="10"/>
+  <text class="t" x="618" y="128">PostgreSQL</text>
+  <text x="618" y="144">Alembic</text>
+  <text x="618" y="159">migrations</text>
+
+  <text x="16" y="205">navigator.geolocation → lat/lng</text>
+
+  <path class="flow" marker-end="url(#erm-ar)" d="M168 142 H212"/>
+  <path class="flow" marker-end="url(#erm-ar)" d="M364 142 H408"/>
+  <path class="flow" marker-end="url(#erm-ar)" d="M560 142 H604"/>
+  <path class="flow flow-key" marker-end="url(#erm-ar-key)" d="M110 104 V50 H212"/>
+  <path class="flow flow-key" marker-end="url(#erm-ar-key)" d="M288 76 V104"/>
+</svg>
+          </div>
+          <div class="foot"><span>Read path: React → router → SQLAlchemy → PostgreSQL</span><span>Write path: login → JWT → protected route</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- AI -->
   <section id="ai">
     <div class="wrap">
       <div class="sec-head reveal">
         <div>
-          <p class="eyebrow">04 / Working with AI</p>
+          <p class="eyebrow">05 / Working with AI</p>
           <h2>Fast with tools, accountable for the code.</h2>
         </div>
       </div>
@@ -727,7 +883,7 @@
     <div class="wrap">
       <div class="sec-head reveal">
         <div>
-          <p class="eyebrow">05 / The path</p>
+          <p class="eyebrow">06 / The path</p>
           <h2>Where this is heading.</h2>
         </div>
       </div>
@@ -768,7 +924,7 @@
   <section id="contact">
     <div class="wrap">
       <div class="contact reveal">
-        <p class="eyebrow">06 / Contact</p>
+        <p class="eyebrow">07 / Contact</p>
         <h2>Looking for someone who tests their own work?</h2>
         <p>I am open to internships, junior full-stack roles and mentorship. Send a message and I will reply with code,
           not just a CV.</p>
