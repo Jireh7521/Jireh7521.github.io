@@ -33,6 +33,8 @@ minute. No build step, no Actions workflow.
 ## What is on the page
 
 - Hero with a live status pill and a terminal card.
+- Portrait in the About section, embedded as a 33 KB WebP data URI inside the CSS variable
+  `--portrait`, so the page stays a single file with no image requests.
 - Six project cards, filterable by JavaScript / Python.
 - Honest skill levels: Comfortable, Working, Learning, no invented tools.
 - How you review AI-generated code.
